@@ -4,156 +4,326 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Passenger Kalesh - 3D Bike, Auto & Car Taxi Race Game India</title>
-    <meta name="description"
-        content="Pick up the passenger first and drop them first. Play Passenger Kalesh in your browser, no account needed.">
+    <title>Passenger Kalesh - 3D Taxi Race Game India</title>
+    <link rel="icon" href="data:,">
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
     <style>
         body {
             margin: 0;
             overflow: hidden;
-            font: 700 16px 'Baloo 2', system-ui, sans-serif;
-            color: #fff;
+            font: 600 16px 'Baloo 2', system-ui, sans-serif;
+            color: #fff3d6;
+            background: #06454a;
             user-select: none
         }
 
-        #hud,
-        #say,
-        #meme,
-        #pad {
-            position: fixed
+        .s {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow: auto;
+            background: radial-gradient(circle, #0b7a75, #06454a)
         }
 
-        #hud,
-        #say {
-            background: #18143acc;
-            border-left: 4px solid #ffc400;
-            padding: 8px 12px
+        .s.on {
+            display: flex
         }
 
-        #hud {
-            top: 8px;
-            left: 8px
+        .s>* {
+            flex-shrink: 0
         }
 
-        #say {
-            top: 110px;
-            left: 8px;
-            max-width: 320px
+        .plate {
+            border: 6px double #ffcf33;
+            outline: 5px solid #d6246e;
+            border-radius: 18px;
+            padding: 6px 24px;
+            background: #062e33;
+            text-align: center
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(38px, 9vw, 80px);
+            line-height: 1.1;
+            color: #ffcf33;
+            text-shadow: 4px 4px #d6246e
         }
 
         button,
         input,
         select {
-            font: inherit;
-            border: 0;
-            border-radius: 10px;
-            padding: 10px 14px
+            font: 800 17px 'Baloo 2', sans-serif;
+            border: 3px solid #ffcf33;
+            border-radius: 30px;
+            padding: 8px 20px;
+            background: #062e33;
+            color: #fff3d6
         }
 
-        button {
-            background: #ffc400
+        button.big,
+        .sel {
+            background: #d6246e
         }
 
-        #meme {
-            top: 8px;
-            right: 8px
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+
+        #pop {
+            display: none;
+            max-width: 420px
+        }
+
+        .g {
+            position: fixed;
+            display: none
+        }
+
+        #hud,
+        #say {
+            left: 8px;
+            background: #062e33dd;
+            border-left: 5px solid #d6246e;
+            padding: 6px 12px
+        }
+
+        #hud {
+            top: 8px
+        }
+
+        #say {
+            top: 100px;
+            max-width: 300px
+        }
+
+        #count {
+            top: 30%;
+            width: 100%;
+            text-align: center;
+            font-size: 90px;
+            color: #ffcf33
+        }
+
+        #map {
+            right: 8px;
+            bottom: 90px;
+            background: #062e33cc;
+            border-radius: 10px
+        }
+
+        #pbtn {
+            right: 8px;
+            top: 8px
         }
 
         #pad {
-            bottom: 12px;
+            bottom: 10px;
             left: 8px;
             right: 8px;
-            display: flex;
             gap: 8px;
             touch-action: none
-        }
-
-        #go {
-            margin-left: auto
-        }
-
-        #home {
-            position: fixed;
-            inset: 0;
-            z-index: 9;
-            overflow: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            padding: 20px 16px;
-            box-sizing: border-box;
-            background: linear-gradient(#0d1b3d, #163b5c);
-            text-align: center
-        }
-
-        #home>* {
-            width: min(340px, 100%);
-            box-sizing: border-box;
-            flex-shrink: 0;
-            margin: 0
-        }
-
-        #home h1 {
-            width: auto;
-            font-size: clamp(38px, 9vw, 76px);
-            line-height: 1.1;
-            color: #5ff2d6;
-            text-shadow: 0 0 24px #5ff2d688
-        }
-
-        #home .road {
-            width: min(700px, 100%);
-            font-size: 34px;
-            background: #252a38;
-            border-block: 6px solid #e8edf5;
-            border-radius: 12px;
-            padding: 8px
-        }
-
-        #play {
-            font-size: 22px;
-            background: #ff5d8f;
-            color: #fff
         }
     </style>
 </head>
 
 <body>
-    <div id="home">
-        <h1>Passenger Kalesh</h1>
-        <p>Ek sawari. Pehle pickup, pehle drop!</p>
-        <div class="road">🙋 ⬅ 🏍️ 🛺 🚗</div>
-        <input id="pname" maxlength="14" placeholder="Driver ka naam">
-        <select id="veh">
-            <option value="bike">Bike: fastest</option>
-            <option value="auto">Auto</option>
-            <option value="car">Car</option>
-        </select>
+    <div id="home" class="s on">
+        <div class="plate">
+            <h1>Passenger Kalesh</h1>Horn OK Please. Ek sawari, chhe gaadi!
+        </div>
+        <p style="font-size:48px;margin:0">🏍️ 🛺 🚗 💨 🙋</p>
+        <button class="big" onclick="show('setup')">Race against bots</button>
+        <div class="row"><button data-h="0">Objectives</button><button data-h="1">Power-ups</button><button
+                data-h="2">Controls</button></div>
+        <div id="pop" class="plate"></div>
+    </div>
+    <div id="setup" class="s">
+        <div class="plate">
+            <h1>Gaadi nikalo</h1>
+        </div>
+        <input id="name" maxlength="14" placeholder="Driver ka naam">
+        <div class="row" id="vehs"><button class="sel" data-v="bike">🏍️ Bike</button><button data-v="auto">🛺
+                Auto</button><button data-v="car">🚗 Car</button></div>
         <select id="sky">
-            <option value="night">Night</option>
-            <option value="day">Day</option>
+            <option value="n">Night</option>
+            <option value="d">Day</option>
         </select>
-        <select id="area">
-            <option>Civil Lines</option>
-            <option>Budh Bazaar</option>
-            <option>Delhi Road</option>
+        <select id="route">
+            <option value="700">Budh Bazaar, short</option>
+            <option value="1050">Civil Lines, medium</option>
+            <option value="1500">Delhi Road, long</option>
         </select>
         <label><input type="checkbox" id="cars" checked> Traffic</label>
-        <label><input type="checkbox" id="sound"> Memes (use earphones)</label>
-        <button id="play">Race against bots</button>
-        <p>W go, S brake, A and D steer. Ram the rival to snatch the passenger.</p>
+        <label><input type="checkbox" id="memes"> Meme voice (use earphones)</label>
+        <button class="big" id="go">Start race</button>
+        <button onclick="show('home')">Back</button>
     </div>
-    <div id="hud">Press Go to start</div>
-    <div id="say">Pehle pickup, pehle drop!</div>
-    <button id="meme">Memes: off</button>
-    <div id="pad">
-        <button data-k="Space">Item</button>
-        <button data-k="KeyA">Left</button><button data-k="KeyD">Right</button>
-        <button id="go" data-k="KeyW">Go</button><button data-k="KeyS">Brake</button>
+    <div id="hud" class="g"></div>
+    <div id="say" class="g">Pehle pickup, pehle drop!</div>
+    <div id="count" class="g"></div>
+    <canvas id="map" class="g" width="80" height="170"></canvas>
+    <button id="pbtn" class="g">Pause</button>
+    <div id="pad" class="g">
+        <button data-k="a">Left</button><button data-k="d">Right</button>
+        <button data-k=" " style="margin-left:auto">Item</button><button data-k="s">Brake</button><button
+            data-k="w">Go</button>
     </div>
-    <script type="module" src="/src/main.js"></script>
+    <div id="pause" class="s">
+        <h1>Chai break</h1><button id="resume" class="big">Resume</button><button onclick="location.reload()">Main
+            menu</button>
+    </div>
+    <div id="end" class="s">
+        <div class="plate">
+            <h1 id="win"></h1><span id="review"></span>
+        </div>
+        <ol id="rank"></ol><button class="big" onclick="location.reload()">Ride again</button>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const $ = id => document.getElementById(id), pick = a => a[Math.random() * a.length | 0], lanes = [-5, 0, 5];
+        const show = id => { document.querySelectorAll('.s').forEach(e => e.classList.remove('on')); if (id) $(id).classList.add('on') };
+        const help = ['Reach the passenger first, then drop them first. Ram the carrier to snatch.', 'Drive into an item. ☕ speed boost, 🍌 slip trap, 🎈 soak nearest rival, 📢 push rivals away.', 'W go, S brake, A and D steer, Space use item, P pause.'];
+        document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { $('pop').style.display = 'block'; $('pop').textContent = help[b.dataset.h] });
+        let veh = 'bike';
+        document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { veh = b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('sel', x == b)) });
+
+        const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, .1, 500), ren = new THREE.WebGLRenderer({ antialias: true });
+        ren.setSize(innerWidth, innerHeight); document.body.prepend(ren.domElement);
+        onresize = () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); ren.setSize(innerWidth, innerHeight) };
+        function mesh(geo, c, x, y, z, p = scene, glow) { const m = new THREE.Mesh(geo, glow ? new THREE.MeshBasicMaterial({ color: c }) : new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, y, z); p.add(m); return m }
+        const box = (w, h, d, c, x, y, z, p, g) => mesh(new THREE.BoxGeometry(w, h, d), c, x, y, z, p, g);
+        function vehicle(type, c) {
+            const g = new THREE.Group(), wheel = (x, z) => mesh(new THREE.TorusGeometry(.45, .2, 8, 16), 0x111111, x, .65, z, g).rotation.y = Math.PI / 2;
+            if (type == 'car') { box(2.6, .9, 4.2, c, 0, 1, 0, g); box(2.3, .9, 2.2, 0xbfe8ff, 0, 1.9, .2, g); for (const x of [-1.3, 1.3]) for (const z of [-1.4, 1.4]) wheel(x, z) }
+            else if (type == 'auto') { box(2.4, 1.1, 3, 0x1f8a3b, 0, 1.1, 0, g); box(2.3, 1.5, .3, c, 0, 2.3, 1.3, g); box(2.6, .4, 3, 0xffcf33, 0, 3.2, 0, g); wheel(0, -1.5); wheel(-1.2, 1); wheel(1.2, 1) }
+            else { wheel(0, -1.1); wheel(0, 1.1); box(.6, .6, 2, c, 0, 1.1, 0, g); box(.9, 1.2, .6, 0x26408b, 0, 2.1, .2, g); mesh(new THREE.SphereGeometry(.5, 12, 12), c, 0, 3.1, 0, g); box(1.4, .12, .12, 0x222222, 0, 1.75, -.9, g) }
+            scene.add(g); return g;
+        }
+        function itemShape(t) {
+            const g = new THREE.Group();
+            if (t == 'chai') { mesh(new THREE.CylinderGeometry(.55, .4, 1.1, 14), 0xc47a3d, 0, 0, 0, g); mesh(new THREE.TorusGeometry(.3, .08, 8, 14), 0xffffff, .6, 0, 0, g) }
+            else if (t == 'kela') for (let i = 0; i < 3; i++)mesh(new THREE.TorusGeometry(.8, .18, 8, 14, 1.9), 0xffd500, 0, 0, 0, g).rotation.y = i * 2.1;
+            else if (t == 'balloon') { mesh(new THREE.SphereGeometry(.7, 14, 14), 0x2196ff, 0, 0, 0, g); mesh(new THREE.ConeGeometry(.2, .3, 8), 0x2196ff, 0, -.8, 0, g) }
+            else { mesh(new THREE.ConeGeometry(.7, 1.3, 14), 0xff4f9a, .2, 0, 0, g).rotation.z = Math.PI / 2; mesh(new THREE.SphereGeometry(.35, 10, 10), 0x222222, -.6, 0, 0, g) }
+            scene.add(g); return g;
+        }
+
+        let drivers, me, traffic = [], items = [], traps = [], man, beam, L, carrier, item, playing = false, paused = false, over = false, count = 3.99, time = 0, carried = 0, stuck = 0, safe = 0, late = false, memes = false, boost = 0, crash = 0, lastSay = 0, ac;
+        const keys = {};
+        function beep(f) { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .06; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .2) }
+        function say(t, voice) { $('say').textContent = t; if (voice && memes && window.speechSynthesis && Date.now() - lastSay > 4000) { lastSay = Date.now(); const u = new SpeechSynthesisUtterance(t); u.lang = 'hi-IN'; speechSynthesis.speak(u) } }
+
+        $('go').onclick = () => {
+            L = +$('route').value; memes = $('memes').checked; ac = new AudioContext();
+            const night = $('sky').value == 'n';
+            scene.background = new THREE.Color(night ? 0x141a4a : 0x9fd8ff); scene.fog = new THREE.Fog(scene.background, 50, 220);
+            scene.add(new THREE.HemisphereLight(0xffffff, 0x665577, night ? .8 : 1.2));
+            box(16, 1, L + 200, 0x2e2e3a, 0, -.5, -L / 2);
+            for (const s of [-1, 1]) box(8, 1.3, L + 200, 0xc9a27e, s * 12, -.35, -L / 2);
+            for (let z = 30; z > -L - 60; z -= 12) {
+                for (const x of [-2.5, 2.5]) box(.2, .05, 4, 0xffffff, x, .03, z, scene, true);
+                for (const s of [-1, 1]) {
+                    const h = 7 + Math.random() * 14;
+                    box(9, h, 10, pick([0xe07a5f, 0x3d5a80, 0x81b29a, 0x8e5572, 0xf2a65a]), s * 20, h / 2, z);
+                    box(.2, 1.3, 7, pick([0xff4f9a, 0xffcf33, 0x00e0c6]), s * 15.4, 4, z, scene, true);
+                    if (night) box(.2, 1.2, 6, 0xffdb8a, s * 15.4, 6.5, z, scene, true);
+                }
+            }
+            const names = [$('name').value.trim() || 'Driver', 'Sonu', 'Pinky', 'Guddu', 'Raju', 'Chhotu'], cols = [0xe10600, 0xff8800, 0x8a3ffc, 0x0096c7, 0x2ecc71, 0xff4fa3];
+            drivers = names.map((n, i) => { const g = vehicle(i ? pick(['bike', 'auto', 'car']) : veh, cols[i]); g.position.set(lanes[i % 3], 0, i < 3 ? 0 : 7); return { name: n, g, color: '#' + cols[i].toString(16).padStart(6, '0'), v: 0, base: 22 + i, stun: 0, snatch: 0 } });
+            me = drivers[0];
+            if ($('cars').checked) for (let z = -60; z > -L + 60; z -= 40) { const g = vehicle('car', pick([0xffffff, 0x888888, 0x334466])); g.position.set(pick(lanes), 0, z); traffic.push(g) }
+            const types = ['chai', 'kela', 'balloon', 'horn'];
+            for (let z = -50, i = 0; z > -L + 40; z -= 55, i++) { const t = types[i % 4], g = itemShape(t); g.position.set(pick(lanes), 1.6, z); items.push({ t, g }) }
+            man = new THREE.Group(); box(1, 1.6, .7, 0xff4f9a, 0, 1.6, 0, man); box(.8, .8, .8, 0xc68863, 0, 2.9, 0, man); man.position.set(7, 0, -150); scene.add(man);
+            beam = box(2, 40, 2, 0xffcf33, 7, 20, -150, scene, true); beam.material.transparent = true; beam.material.opacity = .3;
+            show(); document.querySelectorAll('.g').forEach(e => e.style.display = e.id == 'pad' ? 'flex' : 'block');
+            document.activeElement.blur(); playing = true;
+        };
+        function setPause(v) { if (!playing || over) return; paused = v; show(v ? 'pause' : null); for (const k in keys) keys[k] = 0; document.activeElement.blur() }
+        $('pbtn').onclick = () => setPause(true); $('resume').onclick = () => setPause(false);
+        const key = e => e.key.startsWith('Arrow') ? { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd' }[e.key] : e.key.toLowerCase();
+        onkeydown = e => { if (!playing) return; const k = key(e); if (k == 'p' || k == 'escape') return setPause(!paused); if (k == ' ') e.preventDefault(); keys[k] = 1 };
+        onkeyup = e => keys[key(e)] = 0;
+        document.querySelectorAll('[data-k]').forEach(b => { b.onpointerdown = () => keys[b.dataset.k] = 1; b.onpointerup = b.onpointerleave = b.onpointercancel = () => keys[b.dataset.k] = 0 });
+
+        function take(d) { if (carrier && carrier != d) d.snatch++; carrier = d; safe = 2.5; man.visible = false; beep(880); say(d == me ? 'Sawari tumhari!' : d.name + ' sawari le gaya!') }
+        function useItem() {
+            const p = me.g.position, others = drivers.slice(1);
+            if (item == 'chai') { boost = 3; say('Chai pee li, ab udenge!') }
+            if (item == 'kela') { const g = itemShape('kela'); g.position.set(p.x, .3, p.z + 5); traps.push(g); say('Kela phenk diya!') }
+            if (item == 'balloon') { const d = others.sort((a, b) => a.g.position.distanceTo(p) - b.g.position.distanceTo(p))[0]; d.stun = 2.5; say('Chhapaak! ' + d.name + ' bheeg gaya!') }
+            if (item == 'horn') { for (const d of others) if (d.g.position.distanceTo(p) < 20) { d.stun = 1.5; d.g.position.x = d.g.position.x > 0 ? -6 : 6 } say('PEEEP! Side ho ja!'); beep(300) }
+            item = null;
+        }
+        function step(dt) {
+            time += dt; safe -= dt; boost -= dt; crash -= dt;
+            const p = me.g.position, steer = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+            me.v += ((keys.s ? 0 : keys.w ? { bike: 32, auto: 29, car: 30 }[veh] : 8) - me.v) * dt * (keys.s ? 3 : .9);
+            if (boost > 0) me.v = 46;
+            p.x = Math.max(-7, Math.min(7, p.x + steer * 11 * dt)); p.z -= me.v * dt; me.g.rotation.z = -steer * .15;
+            for (const d of drivers.slice(1)) {
+                const r = d.g.position; d.stun -= dt;
+                const chase = carrier && carrier != d && r.z > carrier.g.position.z;
+                d.v += ((chase ? 34 : d.base) - d.v) * dt;
+                const c = traffic.find(c => Math.abs(c.position.x - r.x) < 3 && r.z - c.position.z > 0 && r.z - c.position.z < 14);
+                if (c) r.x = Math.max(-7, Math.min(7, r.x + (c.position.x > 0 ? -9 : 9) * dt));
+                r.z -= d.v * (d.stun > 0 ? .3 : 1) * dt;
+                d.g.rotation.y = d.stun > 0 ? Math.sin(time * 25) * .5 : 0;
+                for (const t of traps) if (t.visible && Math.abs(t.position.x - r.x) < 2.5 && Math.abs(t.position.z - r.z) < 2) { t.visible = false; d.stun = 2 }
+            }
+            for (const c of traffic) {
+                c.position.z -= 7 * dt;
+                if (crash <= 0 && Math.abs(c.position.x - p.x) < 1.9 && Math.abs(c.position.z - p.z) < 3.4) { me.v = 2; crash = 1.2; p.x = c.position.x + (p.x > c.position.x ? 2.4 : -2.4); beep(100); say('Arre dekh ke, bhaiya!', true) }
+            }
+            for (const i of items) { i.g.rotation.y += dt * 2; if (i.g.visible && !item && i.g.position.distanceTo(new THREE.Vector3(p.x, 1.6, p.z)) < 2) { i.g.visible = false; item = i.t; beep(600) } }
+            if (keys[' '] && item) useItem();
+            if (!carrier) { const f = drivers.find(d => d.g.position.z <= -150); if (f) take(f) }
+            else {
+                carried += dt;
+                if (safe <= 0) { const t = drivers.find(d => d != carrier && d.stun <= 0 && d.g.position.distanceTo(carrier.g.position) < 2.6); if (t) take(t) }
+                if (carried > 35 && !late) { late = true; say('Bhaiya, kal pahunchaoge kya?', true) }
+                if (carrier.g.position.z <= -L) finish(carrier);
+            }
+            stuck = me.v < 4 ? stuck + dt : 0;
+            if (stuck > 3) say('Jam mein hi ghar bana lein?', true);
+            beam.position.z = carrier ? -L : -150; beam.material.color.set(carrier ? 0x00ff99 : 0xffcf33);
+            $('hud').textContent = (carrier ? 'Drop ' : 'Pickup ') + Math.max(0, Math.round(p.z - beam.position.z)) + ' m | Sawari: ' + (carrier ? carrier.name : 'waiting') + ' | Item: ' + (item || 'none');
+        }
+        function finish(w) {
+            over = true; document.querySelectorAll('.g').forEach(e => e.style.display = 'none');
+            $('win').textContent = w == me ? 'Tum jeet gaye!' : w.name + ' jeet gaya!';
+            $('review').textContent = 'Time ' + Math.round(time) + 's. Passenger: ' + (carried < 30 ? '5 star, rocket ho bhaiya!' : 'Paidal aa jaati itne mein!');
+            [...drivers].sort((a, b) => (b == w) - (a == w) || a.g.position.z - b.g.position.z).forEach(d => { const li = document.createElement('li'); li.textContent = d.name + ': ' + (d == w ? 'dropped' : Math.round(d.g.position.z + L) + ' m left') + ', ' + d.snatch + ' snatch'; $('rank').append(li) });
+            show('end');
+        }
+        const ctx = $('map').getContext('2d'), clock = new THREE.Clock();
+        ren.setAnimationLoop(() => {
+            const dt = Math.min(clock.getDelta(), .05);
+            if (!playing) return;
+            if (!paused && !over) {
+                if (count > 0) { count -= dt; $('count').textContent = count > .99 ? Math.floor(count) : 'GO!' }
+                else { $('count').textContent = ''; step(dt) }
+            }
+            const p = me.g.position;
+            cam.position.set(p.x * .7, 7, p.z + 14); cam.lookAt(p.x * .8, 2, p.z - 12);
+            ctx.clearRect(0, 0, 80, 170); ctx.fillStyle = '#667'; ctx.fillRect(25, 5, 30, 160);
+            const y = z => 160 - Math.min(1, Math.max(0, -z / L)) * 150;
+            ctx.fillStyle = carrier ? '#0f9' : '#fc3'; ctx.fillRect(18, y(beam.position.z), 44, 4);
+            for (const d of [...drivers].reverse()) { ctx.fillStyle = d == me ? '#fff' : d.color; ctx.beginPath(); ctx.arc(40 + d.g.position.x * 1.7, y(d.g.position.z), d == carrier ? 6 : 4, 0, 7); ctx.fill() }
+            ren.render(scene, cam);
+        });
+    </script>
 </body>
 
 </html>
